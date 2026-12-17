@@ -28,4 +28,4 @@ poi si mette la sua cartella in PYTHONPATH, oppure si copiano `GBUtils.py` e `Ac
 
 ## Dati
 
-Gli obiettivi si salvano in `quinqu.json`, accanto al programma, con una copia di sicurezza in `quinqu.json.bak`. Un eventuale `quinqu.db` di una versione vecchia viene convertito automaticamente al primo avvio.
+Gli obiettivi si salvano in `quinqu.json`, accanto al programma, con una copia di sicurezza in `quinqu.json.bak`. Un eventuale `quinqu.db` di una versione vecchia viene convertito automaticamente al primo avvio. L'ordine d'uso dei menu sta in `quinqu_menu.json`.

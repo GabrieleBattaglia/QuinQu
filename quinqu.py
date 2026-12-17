@@ -1,7 +1,7 @@
 # Quanto in Quanto (Quinqu). Data di concepimento 10/02/2024.
 # Programma per seguire e salvare i progressi nel raggiungimento di un obiettivo
 # il cui valore possa essere espresso in numeri.
-# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5, modalita' auto)
+# Autori: Gabriele Battaglia (IZ4APU) & ClaudIA (Claude Opus 5.5, modalita' auto)
 
 import calendar
 import contextlib
@@ -22,8 +22,8 @@ import numpy as np
 from GBUtils import Acusticator, Donazione, dgt, enter_escape, gestisci_aggiornamento, key, manuale, menu, sonify
 
 APP_NAME = "Quinqu"
-APP_VERSION = "4.7.4"
-RELEASE_DATE = "2026-11-13"
+APP_VERSION = "4.8.0"
+RELEASE_DATE = "2026-12-17"
 AUTORE = "Gabriele"
 # Quinqu parla soltanto italiano. Senza lingua esplicita Donazione la
 # ricaverebbe dal sistema, e su un Windows inglese l'invito arriverebbe in
@@ -31,6 +31,15 @@ AUTORE = "Gabriele"
 LINGUA = "it"
 RECORDNAME = "quinqu.json"
 OLD_RECORDNAME = "quinqu.db"
+# I contatori dell'ordine d'uso dei menu, dalla 4.8.0 (issue 9, GBUtils#76):
+# in un file a parte, cosi' l'archivio degli obiettivi resta com'era e una
+# versione precedente lo legge ancora.
+MENU_RECORDNAME = "quinqu_menu.json"
+# Le voci che non contano: menu ed esci nei comandi, che si usano a ogni
+# sessione senza essere lavoro, n nella scelta dell'obiettivo, che crea un
+# obiettivo nuovo. Senza punteggio stanno sotto le voci usate (Gabriele,
+# 17 dicembre 2026).
+VOCI_SENZA_CONTEGGIO = {"comandi": ("menu", "esci"), "obiettivi": ("n",)}
 # Il manuale e' una risorsa in sola lettura: da eseguibile viaggia dentro il
 # pacchetto, dichiarato nei datas di quinqu.spec, e manuale di GBUtils lo
 # cerca da sola fra le risorse di PyInstaller prima che accanto al sorgente.
@@ -97,6 +106,7 @@ def cartella_applicazione():
 CARTELLA = cartella_applicazione()
 PERCORSO_RECORD = os.path.join(CARTELLA, RECORDNAME)
 PERCORSO_OLD = os.path.join(CARTELLA, OLD_RECORDNAME)
+PERCORSO_MENU = os.path.join(CARTELLA, MENU_RECORDNAME)
 PERCORSO_BACKUP = PERCORSO_RECORD + ".bak"
 
 main_menu = {
@@ -144,6 +154,75 @@ def ValoreIniziale(stato):
 def ValoreAttuale(stato):
     """Il valore del record piu' recente del registro."""
     return stato["valori"][max(stato["valori"])][0]
+
+
+# I contatori di tutti i menu, letti una volta sola, e il testo dell'ultimo
+# salvataggio, per non riscrivere il file quando niente e' cambiato.
+_frequenze = {"dati": None, "salvato": None}
+
+
+def _testo_frequenze(dati):
+    return json.dumps(dati, ensure_ascii=False, sort_keys=True)
+
+
+def frequenze(nome):
+    """I contatori del menu nome, da passare a ordered di menu, che li
+    aggiorna sul posto. Un file che manca o non si legge vale come vuoto:
+    l'ordine d'uso riparte da capo, e il resto di Quinqu non se ne accorge."""
+    if _frequenze["dati"] is None:
+        dati = {}
+        try:
+            with open(PERCORSO_MENU, encoding="utf-8") as f:
+                letti = json.load(f)
+            if isinstance(letti, dict):
+                dati = {str(n): dict(c) for n, c in letti.items() if isinstance(c, dict)}
+        except (OSError, UnicodeDecodeError, ValueError, TypeError):
+            pass
+        _frequenze["dati"] = dati
+        _frequenze["salvato"] = _testo_frequenze(dati)
+    return _frequenze["dati"].setdefault(nome, {})
+
+
+def salva_frequenze():
+    """Scrive i contatori se sono cambiati dall'ultimo salvataggio. Un errore
+    non ferma Quinqu: i contatori restano in memoria e si riprova dopo."""
+    dati = _frequenze["dati"]
+    if dati is None:
+        return False
+    testo = _testo_frequenze(dati)
+    if testo == _frequenze["salvato"]:
+        return False
+    try:
+        with open(PERCORSO_MENU, "w", encoding="utf-8") as f:
+            json.dump(dati, f, indent=4, ensure_ascii=False)
+    except OSError:
+        return False
+    _frequenze["salvato"] = testo
+    return True
+
+
+def scegli_in_ordine_d_uso(nome, d, **opzioni):
+    """menu con l'ordine d'uso del menu nome. Le voci di
+    VOCI_SENZA_CONTEGGIO non contano: i contatori tornano come prima, e la
+    scelta non fa invecchiare le altre voci."""
+    contatori = frequenze(nome)
+    prima = dict(contatori)
+    scelta = menu(d=d, ordered=contatori, **opzioni)
+    if scelta in VOCI_SENZA_CONTEGGIO.get(nome, ()):
+        contatori.clear()
+        contatori.update(prima)
+    salva_frequenze()
+    return scelta
+
+
+def dimentica_obiettivi(progetti):
+    """Toglie dai contatori gli obiettivi che non ci sono piu': un posto
+    lasciato libero da un obiettivo concluso o eliminato puo' ospitarne uno
+    nuovo, che non deve ereditare il punteggio di quello di prima."""
+    contatori = frequenze("obiettivi")
+    for pid in [p for p in contatori if p != "n" and p not in progetti]:
+        del contatori[pid]
+    salva_frequenze()
 
 
 def Salva(progetti, annuncia=True):
@@ -464,6 +543,8 @@ def Reset(progetti):
     nuovo = Inizializzazione()
     progetti.clear()
     progetti["0"] = nuovo
+    frequenze("obiettivi").clear()
+    salva_frequenze()
     return "0"
 
 
@@ -838,7 +919,7 @@ def Nuovodato(stato):
 def VMenu():
     """Mostra l'elenco dei comandi."""
     print(f"Menù di QUINQU, versione {APP_VERSION}.")
-    menu(d=main_menu, show_only=True)
+    menu(d=main_menu, show_only=True, ordered=frequenze("comandi"))
 
 
 def MostraManuale():
@@ -861,10 +942,11 @@ def SelezionaProgetto(progetti):
         opzioni[pid] = f"{p['prjnome']} ({len(p['valori'])} dati) [Obiettivo: {perc_ob:.1f}%, Tempo: {perc_t:.1f}%] > {p['prjdesc']}"
     if _id_libero(progetti) is not None:
         opzioni["n"] = "-- Crea Nuovo Obiettivo --"
+    dimentica_obiettivi(progetti)
     RiproduciEffetto("lista")
     print("Obiettivi disponibili:")
     while True:
-        scelta = menu(d=opzioni, p="Scegli obiettivo: ", show=True, keyslist=True)
+        scelta = scegli_in_ordine_d_uso("obiettivi", opzioni, p="Scegli obiettivo: ", show=True, keyslist=True)
         if scelta is None:
             if progetti:
                 print("Selezione annullata.")
@@ -1431,6 +1513,7 @@ def GestisciConclusione(progetti, id_corrente):
         return id_corrente, True
     prj_concluso = stato["prjnome"]
     del progetti[id_corrente]
+    dimentica_obiettivi(progetti)
     Salva(progetti, annuncia=False)
     if not progetti:
         print("Tutti gli obiettivi sono stati conclusi.")
@@ -1484,7 +1567,7 @@ def CicloComandi(progetti, id_corrente):
     stato = progetti[id_corrente]
     print("Digita M per leggere il menù dell'App")
     while True:
-        attesa = menu(d=main_menu, p="CMD> ", show=False)
+        attesa = scegli_in_ordine_d_uso("comandi", main_menu, p="CMD> ", show=False)
         if attesa is None:
             continue
         attesa = attesa.lower()
@@ -1591,6 +1674,7 @@ def _elimina_corrente(progetti, id_corrente):
     RiproduciEffetto("cancellato")
     prj_eliminato = stato["prjnome"]
     del progetti[id_corrente]
+    dimentica_obiettivi(progetti)
     if not progetti:
         print("Tutti gli obiettivi sono stati eliminati.")
         progetti["0"] = Inizializzazione()

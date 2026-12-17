@@ -25,6 +25,7 @@ FUORI = [
     "quinqu.json.bak",
     "quinqu.db",
     "quinqu.db.bak",
+    "quinqu_menu.json",
     "Quinqu-*.txt",
 ]
 

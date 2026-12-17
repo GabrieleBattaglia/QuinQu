@@ -3,6 +3,12 @@
 Tutti i cambiamenti e le novità introdotte nelle versioni di Quinqu.
 Il changelog nasce con la versione 4.5.0. Per le versioni precedenti il resoconto sta nella cronologia dei commit e nelle release pubblicate su GitHub.
 
+## [4.8.0] - 2026-12-17
+
+### Aggiunto
+
+- **I comandi e gli obiettivi in ordine d'uso.** Al prompt dei comandi, nell'elenco del comando menu e nelle lettere suggerite, i comandi usati più spesso vengono per primi, e a parità l'ordine è alfabetico. L'ordine segue le abitudini recenti, perché a ogni scelta i conti degli altri comandi calano un poco. menu ed esci non contano e stanno sotto i comandi usati. Lo stesso nella scelta dell'obiettivo, all'avvio e con il comando cambia: per primi gli obiettivi scelti più spesso, e la voce per crearne uno nuovo resta in fondo. Un obiettivo concluso o eliminato esce dal conto, così quello che ne prende il posto riparte da zero. L'ordine sta in un file nuovo, quinqu_menu.json, accanto all'archivio, che non cambia formato. Serve GBUtils con menu alla 5.4.0. Issue 9, scelte di Gabriele del 17 dicembre 2026.
+
 ## [4.7.4] - 2026-11-13
 
 ### Corretto

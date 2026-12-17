@@ -1,4 +1,4 @@
-Manuale di Quinqu, Quanto in Quanto, versione 4.7.4
+Manuale di Quinqu, Quanto in Quanto, versione 4.8.0
 Per seguire nel tempo un obiettivo che si possa esprimere con un numero.
 Autori: Gabriele Battaglia (IZ4APU) & ClaudIA.
 Questo manuale si apre dal programma con il comando guida. Si legge a pagine: a fine pagina un tasto qualsiasi prosegue, Escape chiude la lettura.
@@ -12,6 +12,7 @@ Quinqu è pensato per essere usato con uno screen reader e un display braille: l
 2. Come si danno i comandi
 Al prompt dei comandi si scrive il nome di un comando, oppure solo le prime lettere che bastano a distinguerlo: appena quello che si è scritto porta a un comando solo, Quinqu lo esegue senza aspettare l'invio. Il prompt suggerisce fra parentesi le lettere che si possono digitare a quel punto. Per esempio g porta subito a guida e m a menu, mentre s porta a salva, statistiche e ai tre suoni, e serve una seconda lettera.
 Il punto interrogativo ripete l'elenco dei comandi che corrispondono a quello che si è scritto. Escape annulla e torna al prompt. Il comando menu elenca tutti i comandi con la loro descrizione.
+I comandi sono in ordine d'uso: quelli che usate più spesso vengono per primi, nell'elenco del comando menu, in quello del punto interrogativo e nelle lettere suggerite dal prompt, e a parità l'ordine è alfabetico. L'ordine segue le abitudini recenti: un comando lasciato da parte scende un poco a ogni scelta degli altri. menu ed esci non contano, e stanno sotto i comandi che usate. Lo stesso vale per l'elenco degli obiettivi, dove la voce per crearne uno nuovo non conta e resta in fondo.
 Quando Quinqu chiede un numero o un testo, l'invio a vuoto accetta il valore proposto, che il prompt scrive dopo la parola invio. Un numero fuori dai limiti non si accetta: Quinqu scrive i due limiti in cifre, per esempio 1 - 12 per il mese, e ripete la domanda. Lo stesso per un testo troppo lungo o troppo corto: Quinqu scrive quanti caratteri ha e quanti ne sono ammessi, per esempio 25 / 20 per un nome di venticinque caratteri, e ripete la domanda. Fa eccezione il comando nuovo: vedi il capitolo 4.
 Quando chiede una conferma, invio vuol dire sì ed Escape vuol dire no.
 
@@ -55,7 +56,7 @@ tappe, mostra la situazione raccontata a parole e la barra delle tappe. Vedi il 
 dividi, cambia il numero delle tappe in cui è diviso l'obiettivo.
 statistiche, mostra le statistiche sui valori registrati. Vedi il capitolo 8.
 salva, salva l'archivio e lo conferma con un suono. Non è necessario usarlo: vedi il capitolo 10.
-cambia, fa scegliere un altro degli obiettivi in archivio, oppure crearne uno nuovo. L'elenco dice per ciascuno quanti valori ha e le percentuali di obiettivo e di tempo.
+cambia, fa scegliere un altro degli obiettivi in archivio, oppure crearne uno nuovo. L'elenco dice per ciascuno quanti valori ha e le percentuali di obiettivo e di tempo, e mette per primi gli obiettivi scelti più spesso.
 elimina, cancella l'obiettivo in uso. Chiede di scrivere la parola sicuro, e qualunque altra risposta annulla.
 guida, apre questo manuale.
 menu, elenca tutti i comandi.
@@ -105,6 +106,7 @@ Non serve salvare a mano: Quinqu salva da solo e in silenzio dopo ogni comando c
 Ogni salvataggio avviene prima su un file temporaneo, che poi prende il posto di quello vecchio in un colpo solo: un'interruzione a metà, per esempio una mancanza di corrente, non può lasciare l'archivio troncato. Prima di ogni salvataggio la versione precedente viene copiata in quinqu.json.bak, che è quindi sempre la penultima.
 Se all'avvio l'archivio non si riesce a leggere, Quinqu lo dice e si chiude senza toccare niente: il file resta com'è e si può provare a ripararlo, oppure a sostituirlo con la copia bak. Se invece è illeggibile uno solo degli obiettivi, Quinqu dice quale, avvisa che al primo salvataggio andrà perso e chiede se proseguire: chi vuole conservarlo può fermarsi e fare prima una copia di quinqu.json.
 Chi usava una versione molto vecchia di Quinqu aveva i dati in un file quinqu.db: al primo avvio viene convertito da solo, e il vecchio file resta accanto, rinominato quinqu.db.bak.
+L'ordine d'uso dei comandi e degli obiettivi sta in un file a parte, quinqu_menu.json, che si riscrive dopo ogni scelta. Se lo si cancella, i menu tornano in ordine alfabetico e l'ordine d'uso riparte da capo; gli obiettivi non ne risentono.
 
 11. Aggiornamenti
 All'avvio il programma controlla su GitHub se è uscita una versione nuova. Se c'è, mostra le novità e chiede se installarla; rispondendo sì, Quinqu si chiude, si aggiorna e riparte da solo. I dati non vengono toccati. Senza connessione il controllo non riesce e il programma prosegue normalmente.
